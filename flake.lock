@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1791908719,
-        "narHash": "sha256-OBoYW/asvO+IwtrpOO0K1ndDnKsz6R0H4ZdLoLxsf8o=",
+        "lastModified": 1795811150,
+        "narHash": "sha256-uhBBR5tCE7r79IS3Pw642riWH1d3tQE/9qABXoxuO7E=",
         "owner": "chariot-build",
         "repo": "chariot",
-        "rev": "11a5a7d3d8329e32c8788e1894a02e65a1bea775",
+        "rev": "fa2a22e27f9bedf2f380dc8a3bb7bfa12ee43b83",
         "type": "github"
       },
       "original": {
