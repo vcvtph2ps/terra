@@ -985,3 +985,31 @@ index 9a2b9644..87ea750a 100644
  }
  
  // jump into valid offset index
+@@ -1514,3 +1525,4 @@ static void draw_page()
+ static void draw_page()
+ {
++  xputsn("\e[?25l");
+   unsigned y = 0;
+@@ -1529,9 +1541,10 @@ static void draw_page()
+   if (TT.drawn_row<0 || TT.cur_row<0 || TT.scr_row<0) redraw = 3;
+   else if (abs(scroll)>TT.screen_height/2) redraw = 3;
+ 
+   xputsn("\e[H"); // jump to top left
+-  if (redraw&2) xputsn("\e[2J\e[H");   //clear screen
+-  else if (scroll>0) printf("\e[%dL", scroll);  //scroll up
+-  else if (scroll<0) printf("\e[%dM", -scroll); //scroll down
++  if (!(redraw&2)) {
++    if (scroll>0) printf("\e[%dL", scroll);  //scroll up
++    else if (scroll<0) printf("\e[%dM", -scroll); //scroll down
++  }
+ 
+   SOL = text_sol(TT.cursor);
+@@ -1648,7 +1661,8 @@ static void draw_page()
+   }
+   printf("\e[%u;%uH%s\e[%u;%uH", TT.screen_height+1,
+     (int) (1+TT.screen_width-strlen(toybuf)),
+     toybuf, cy_scr+1, cx_scr+1);
++  xputsn("\e[?25h");
+   fflush(0);
+   xferror(stdout);
+ }
