@@ -915,3 +915,73 @@ index 582f76cd..0f14b2a6 100644
    char **arg;
    struct dirtree *dt;
    char *not_o;
+diff --git a/toys/pending/vi.c b/toys/pending/vi.c
+index 9a2b9644..87ea750a 100644
+--- a/toys/pending/vi.c
++++ b/toys/pending/vi.c
+@@ -326,9 +326,9 @@ static int cut_str(size_t offset, size_t len)
+ }
+ static int modified()
+ {
++  if (!TT.text || !TT.slices) return 0;
+   if (TT.text->next !=  TT.text->prev) return 1;
+   if (TT.slices->next != TT.slices->prev) return 1;
+-  if (!TT.text || !TT.slices) return 0;
+   if (!TT.text->node || !TT.slices->node) return 0;
+   if (TT.text->node->len == 1 && TT.slices->node->len == 1 && *TT.text->node->data == '\n') return 0;
+   if (TT.text->node->alloc != MMAP) return 1;
+@@ -589,6 +589,7 @@ static void linelist_load(char *filename, int ignore_missing)
+   if (!filename) {
+     // `vi` with no arguments creates a new unnamed file.
+     insert_str(xstrdup("\n"), 0, 1, 1, HEAP);
++    TT.filesize = text_filesize();
+     return;
+   }
+ 
+@@ -598,14 +599,15 @@ static void linelist_load(char *filename, int ignore_missing)
+       show_error("Couldn't open \"%s\" for reading: %s", filename,
+           strerror(errno));
+     insert_str(xstrdup("\n"), 0, 1, 1, HEAP);
++    TT.filesize = text_filesize();
+     return;
+   }
+ 
+   size = fdlength(fd);
+-  if (size > 0) {
++  if (size > 0)
+     insert_str(xmmap(0,size,PROT_READ,MAP_SHARED,fd,0), 0, size, size, MMAP);
+-    TT.filesize = text_filesize();
+-  } else if (!size) insert_str(xstrdup("\n"), 0, 1, 1, HEAP);
++  else insert_str(xstrdup("\n"), 0, 1, 1, HEAP);
++  TT.filesize = text_filesize();
+   xclose(fd);
+ }
+ 
+@@ -613,6 +615,7 @@ static int write_file(char *filename)
+ {
+   struct slice_list *s = TT.slices;
+   struct stat st;
++  size_t cursor = TT.cursor;
+   int fd = 0;
+ 
+   if (!modified()) show_error("Not modified");
+@@ -641,9 +644,17 @@ static int write_file(char *filename)
+   linelist_unload();
+ 
+   xclose(fd);
+-  if (!rename(toybuf, filename)) return 1;
++  if (rename(toybuf, filename)) {
++    show_error("Couldn't rename \"%s\" to \"%s\": %s", toybuf, filename, strerror(errno));
++    linelist_load(filename, 0);
++    TT.cursor = cursor;
++    return -1;
++  }
++
+   linelist_load(filename, 0);
+-  return 0;
++  TT.cursor = cursor;
++  if (TT.cursor >= TT.filesize) TT.cursor = TT.filesize ? TT.filesize-1 : 0;
++  return 1;
+ }
+ 
+ // jump into valid offset index
