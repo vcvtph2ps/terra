@@ -4,7 +4,7 @@ local ksym = require("recipes.system_tools.ksym")
 
 local kernel_source = Source {
     name = "kernel",
-    base = Git("https://github.com/vcvtph2ps/lunar.git", "64e2e11562a3fd1655ea3ba13ddef650c05a6684"),
+    base = Git("https://github.com/vcvtph2ps/lunar.git", "17a82eba80fc11634dd89114ac4e73f22f93076f"),
     dependencies = {
         fabricate,
         "git",

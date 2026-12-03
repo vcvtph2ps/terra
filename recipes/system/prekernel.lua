@@ -4,7 +4,7 @@ local kernel = require("recipes.system.kernel")
 
 local prekernel_source = Source {
     name = "prekernel",
-    base = Git("https://github.com/vcvtph2ps/theia.git", "579ebbc57718038fd05cf2cae2ec75027d2dffbd"),
+    base = Git("https://github.com/vcvtph2ps/theia.git", "a6b2402f1a42354b07848a911434d16cfbcd8b55"),
     dependencies = { kernel.kernel, fabricate },
     prepare = [[
         fabricate fetch
