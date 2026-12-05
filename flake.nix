@@ -25,6 +25,7 @@
           tree
           gdb
           qemu
+          mtools
         ];
       in
       {

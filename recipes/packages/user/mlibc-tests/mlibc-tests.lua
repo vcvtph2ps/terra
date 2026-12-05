@@ -26,6 +26,13 @@ local mlibc_tests = LunarPackage {
                     lunar-clang -D_GNU_SOURCE=1 "$src" -o "$BUILD_DIR/$suite/$name"
               done
         done
+
+        # While we do not support linux only apis, epoll shim covers timerfd and ppoll, so we might as well test them
+        mkdir -p "$BUILD_DIR/linux"
+        for src in $SOURCE_DIR/tests/linux/ppoll.c $SOURCE_DIR/tests/linux/timerfd.c; do
+              name=$(basename "$src" .c)
+              lunar-clang -D_GNU_SOURCE=1 "$src" -o "$BUILD_DIR/linux/$name"
+        done
     ]],
     install = [[
        	mkdir -p "${INSTALL_DIR}/opt/mlibc-tests"
@@ -33,6 +40,28 @@ local mlibc_tests = LunarPackage {
         cat > ${INSTALL_DIR}/opt/mlibc-tests/run.sh <<'EOF'
 ]] .. runsh .. [[
 EOF
+        chmod +x "${INSTALL_DIR}/opt/mlibc-tests/run.sh"
+
+        manifest="${INSTALL_DIR}/opt/mlibc-tests/tests.txt"
+        : > "$manifest"
+
+        for suite in posix ansi linux; do
+            for binary in "$BUILD_DIR/$suite"/*; do
+                name="$(basename "$binary")"
+                echo "$suite/$name" >> "$manifest"
+
+                mkdir -p "${INSTALL_DIR}/opt/mlibc-tests/run/$suite"
+                cat > "${INSTALL_DIR}/opt/mlibc-tests/run/$suite/$name.sh" <<EOF
+#!/usr/bin/bash
+echo "MLIBC_TEST_BEGIN $suite/$name"
+/opt/mlibc-tests/$suite/$name
+status=\$?
+echo "MLIBC_TEST_END $suite/$name status=\$status"
+exec /usr/bin/bash
+EOF
+                chmod +x "${INSTALL_DIR}/opt/mlibc-tests/run/$suite/$name.sh"
+            done
+        done
     ]]
 }
 
