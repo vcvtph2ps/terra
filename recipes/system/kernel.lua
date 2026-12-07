@@ -15,6 +15,17 @@ local kernel_source = Source {
     ]]
 }
 
+local kernel_headers = Package {
+    name = "kernel-headers",
+    version = "1.0",
+    revision = 1,
+    source = kernel_source,
+    install = [[
+        mkdir -p "$INSTALL_DIR$PREFIX/include/lunar"
+        cp -r $SOURCE_DIR/kernel/include/* "$INSTALL_DIR$PREFIX/include/lunar/"
+    ]]
+}
+
 local kernel = Package {
     name = "kernel",
     version = "1.0",
@@ -97,4 +108,4 @@ local kernel_symbols = Package {
     ]]
 }
 
-return { kernel = kernel, symbols = kernel_symbols }
+return { source = kernel_source, headers = kernel_headers, kernel = kernel, symbols = kernel_symbols }
