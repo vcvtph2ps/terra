@@ -2,7 +2,7 @@ local fabricate = require("recipes.system_tools.fabricate")
 
 local tartarus_source = Source {
     name = "tartarus",
-    base = Git("https://github.com/elysium-os/tartarus-bootloader.git", "d3787b8462c0b2a54f855999ec40a205c9cdde29"),
+    base = Git("https://github.com/elysium-os/tartarus-bootloader.git", "0ad583b816aef420bfc30253264629ea93fc6899"),
     dependencies = {
         fabricate
     },

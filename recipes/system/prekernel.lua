@@ -4,10 +4,10 @@ local kernel = require("recipes.system.kernel")
 
 local prekernel_source = Source {
     name = "prekernel",
-    base = Git("https://github.com/vcvtph2ps/theia.git", "a6b2402f1a42354b07848a911434d16cfbcd8b55"),
+    base = Git("https://github.com/vcvtph2ps/theia.git", "161af98f835cfb7236024016f529679c47e65432"),
     dependencies = { kernel.kernel, fabricate },
     prepare = [[
-        fabricate fetch
+        fabricate fetch --deps-config fab/fab-deps.toml
         cp $SYSROOT_DIR/kernel.o $SOURCE_DIR/kernel.o
     ]]
 }
@@ -35,7 +35,9 @@ local prekernel = Package {
             --project-dir=$SOURCE_DIR \
             --prefix=/ \
             --option=buildtype="$BUILD_TYPE" \
-            --option=arch="$ARCH"
+            --option=arch="$ARCH" \
+            --config fab/fab.lua \
+            --deps-config fab/fab-deps.toml
     ]],
     build = [[
         run-clang-tidy \

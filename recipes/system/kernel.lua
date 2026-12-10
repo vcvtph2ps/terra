@@ -4,13 +4,13 @@ local ksym = require("recipes.system_tools.ksym")
 
 local kernel_source = Source {
     name = "kernel",
-    base = Git("https://github.com/vcvtph2ps/lunar.git", "324e93f4ef61c8bae2ea761da809fe6a9331d0f5"),
+    base = Git("https://github.com/vcvtph2ps/lunar.git", "4ccec1f4a9de14558ca99a7854e0c7bd912ba3f1"),
     dependencies = {
         fabricate,
         "git",
     },
     prepare = [[
-        fabricate fetch
+        fabricate fetch --deps-config fab/fab-deps.toml
         bash "$SOURCE_DIR/scripts/gen-version.sh"
     ]]
 }
@@ -48,7 +48,9 @@ local kernel = Package {
             --project-dir=$SOURCE_DIR \
             --prefix=/ \
             --option=buildtype="$BUILD_TYPE" \
-            --option=arch="$ARCH"
+            --option=arch="$ARCH" \
+            --config fab/fab.lua \
+            --deps-config fab/fab-deps.toml
     ]],
     build = [[
         run-clang-tidy \
