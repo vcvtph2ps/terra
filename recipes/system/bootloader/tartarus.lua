@@ -1,4 +1,4 @@
-local fabricate = require("recipes.system_tools.fabricate")
+local fabricate = require("recipes.system.tools.fabricate")
 
 local tartarus_source = Source {
     name = "tartarus",

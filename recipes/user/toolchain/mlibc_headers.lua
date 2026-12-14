@@ -1,7 +1,7 @@
-local pkgconf = require("recipes.tools.pkgconf")
-local support_source = require("recipes.sources.support")
-local mlibc_source = require("recipes.sources.mlibc")
-local llvm = require("recipes.tools.llvm")
+local pkgconf = require("recipes.user.tools.pkgconf")
+local support_source = require("recipes.user.sources.support")
+local mlibc_source = require("recipes.user.sources.mlibc")
+local llvm = require("recipes.user.tools.llvm")
 
 local mlibc_headers = Package {
     name = "mlibc_headers",

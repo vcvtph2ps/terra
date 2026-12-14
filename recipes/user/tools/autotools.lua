@@ -1,4 +1,4 @@
-local reconfigure = require("recipes.tools.reconfigure")
+local reconfigure = require("recipes.user.tools.reconfigure")
 
 local AUTOCONF_VERSION = "2.72"
 local AUTOMAKE_VERSION = "1.16.5"

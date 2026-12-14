@@ -1,6 +1,6 @@
-local build_meta = require("recipes.packages.build-meta")
-local mlibc_source = require("recipes.sources.mlibc")
-local runsh = chariot.read_file("recipes/packages/user/mlibc-tests/run.sh")
+local build_meta = require("recipes.user.toolchain.build-meta")
+local mlibc_source = require("recipes.user.sources.mlibc")
+local runsh = chariot.read_file("recipes/user/packages/mlibc-tests/run.sh")
 
 local mlibc_tests = LunarPackage {
     name = "mlibc_tests",

@@ -1,6 +1,7 @@
-local fabricate = require("recipes.system_tools.fabricate")
-local clang_tidy_plugin = require("recipes.system_tools.clang-tidy-plugin")
-local ksym = require("recipes.system_tools.ksym")
+local fabricate = require("recipes.system.tools.fabricate")
+local clang_tidy_plugin = require("recipes.system.tools.clang-tidy-plugin")
+local ksym = require("recipes.system.tools.ksym")
+local ia64_toolchain = require("recipes.system.tools.ia64_toolchain")
 
 local kernel_source = Source {
     name = "kernel",
@@ -26,18 +27,29 @@ local kernel_headers = Package {
     ]]
 }
 
+local compiler = "clang"
+if chariot.target_arch == "ia64" then
+    compiler = "gcc"
+end
+
+local kernel_dependencies = {
+    fabricate,
+    clang_tidy_plugin,
+
+    "nasm", compiler, "clang-tidy", "lld", "llvm", "ninja-build",
+    "python3", "zstd"
+}
+
+if chariot.target_arch == "ia64" then
+    table.insert(kernel_dependencies, ia64_toolchain)
+end
+
 local kernel = Package {
     name = "kernel",
     version = "1.0",
     revision = 1,
     source = kernel_source,
-    dependencies = {
-        fabricate,
-        clang_tidy_plugin,
-
-        "nasm", "clang", "clang-tidy", "lld", "llvm", "ninja-build",
-        "python3", "zstd"
-    },
+    dependencies = kernel_dependencies,
     env = {
         ARCH = chariot.target_arch,
         BUILD_TYPE = chariot.options["build_type"] or "debug"
@@ -53,21 +65,26 @@ local kernel = Package {
             --deps-config fab/fab-deps.toml
     ]],
     build = [[
-        run-clang-tidy \
-            -quiet \
-            -load /usr/local/lib/clang-tidy-plugins/libelysium-tidy.so \
-            -source-filter "^.*/kernel/src/.*\\.c\$" \
-            -header-filter "^.*/kernel/(include|src)/.*\\.h\$" \
-            -config-file $SOURCE_DIR/.clang-tidy \
-            -use-color
+        if [ "$ARCH" != "ia64" ]; then
+            run-clang-tidy \
+                -quiet \
+                -load /usr/local/lib/clang-tidy-plugins/libelysium-tidy.so \
+                -source-filter "^.*/kernel/src/.*\\.c\$" \
+                -header-filter "^.*/kernel/(include|src)/.*\\.h\$" \
+                -config-file $SOURCE_DIR/.clang-tidy \
+                -use-color
+        fi
 
         ninja -j$PARALLELISM
         llvm-objcopy --strip-debug \
             "$BUILD_DIR/output/kernel.elf" "$BUILD_DIR/output/kernel.load.elf"
         zstd -19 -q -c "$BUILD_DIR/output/kernel.load.elf" > "$BUILD_DIR/output/kernel.elf.zst"
+
     ]],
     install = [[
         fabricate install --build-dir=$BUILD_DIR --dest-dir=$INSTALL_DIR
+
+        OBJCOPY="llvm-objcopy"
 
         case $ARCH in
             x86_64)
@@ -78,21 +95,38 @@ local kernel = Package {
                 OBJCOPY_OUTPUT="elf64-littleriscv"
                 OBJCOPY_ARCH="riscv"
                 ;;
+            ia64)
+                OBJCOPY="ia64-linux-gnu-objcopy"
+                OBJCOPY_OUTPUT="elf64-ia64-little"
+                OBJCOPY_ARCH="ia64"
+                ;;
             *)
                 echo "Unknown architecture: $ARCH"
                 exit 1
                 ;;
         esac
 
-        llvm-objcopy \
-            --input-target binary \
-            --redefine-sym _binary__chariot_build_output_kernel_elf_zst_start=_binary_kernel_elf_start \
-            --redefine-sym _binary__chariot_build_output_kernel_elf_zst_end=_binary_kernel_elf_end \
-            --redefine-sym _binary__chariot_build_output_kernel_elf_zst_size=_binary_kernel_elf_size \
-            --output-target $OBJCOPY_OUTPUT \
-            --binary-architecture $OBJCOPY_ARCH \
-            --set-section-alignment .data=16 \
-            $BUILD_DIR/output/kernel.elf.zst $INSTALL_DIR/kernel.o
+        if [ "$ARCH" != "ia64" ]; then
+            "$OBJCOPY" \
+                --input-target binary \
+                --redefine-sym _binary__chariot_build_output_kernel_elf_zst_start=_binary_kernel_elf_start \
+                --redefine-sym _binary__chariot_build_output_kernel_elf_zst_end=_binary_kernel_elf_end \
+                --redefine-sym _binary__chariot_build_output_kernel_elf_zst_size=_binary_kernel_elf_size \
+                --output-target $OBJCOPY_OUTPUT \
+                --binary-architecture $OBJCOPY_ARCH \
+                --set-section-alignment .data=16 \
+                $BUILD_DIR/output/kernel.elf.zst $INSTALL_DIR/kernel.o
+        else
+            "$OBJCOPY" \
+                --input-target binary \
+                --redefine-sym _binary__chariot_build_output_kernel_elf_start=_binary_kernel_elf_start \
+                --redefine-sym _binary__chariot_build_output_kernel_elf_end=_binary_kernel_elf_end \
+                --redefine-sym _binary__chariot_build_output_kernel_elf_size=_binary_kernel_elf_size \
+                --output-target $OBJCOPY_OUTPUT \
+                --binary-architecture $OBJCOPY_ARCH \
+                --set-section-alignment .data=16 \
+                $BUILD_DIR/output/kernel.elf $INSTALL_DIR/kernel.o
+        fi
     ]]
 }
 

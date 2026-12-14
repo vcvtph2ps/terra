@@ -1,4 +1,4 @@
-local autotools = require("recipes.tools.autotools")
+local autotools = require("recipes.user.tools.autotools")
 
 local PKGCONF_VERSION = "2.4.3"
 

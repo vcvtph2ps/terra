@@ -12,9 +12,8 @@ local function require_recursive(path)
 end
 
 require_recursive("recipes/helpers")
-require_recursive("recipes/sources")
-require_recursive("recipes/system_tools")
 require_recursive("recipes/system")
-require_recursive("recipes/tools")
-require_recursive("recipes/packages/system")
-require_recursive("recipes/packages/user")
+require_recursive("recipes/user/sources")
+require_recursive("recipes/user/tools")
+require_recursive("recipes/user/toolchain")
+require_recursive("recipes/user/packages")

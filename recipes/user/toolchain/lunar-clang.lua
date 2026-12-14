@@ -1,5 +1,5 @@
-local llvm = require("recipes.tools.llvm")
-local support_source = require("recipes.sources.support")
+local llvm = require("recipes.user.tools.llvm")
+local support_source = require("recipes.user.sources.support")
 
 local clang_wrapper = Tool {
     name = "clang-wrapper",

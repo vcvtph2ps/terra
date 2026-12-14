@@ -1,8 +1,8 @@
 local BINUTILS_VERSION = "2.44"
-local autotools = require("recipes.tools.autotools")
-local reconfigure = require("recipes.tools.reconfigure")
-local pkgconf = require("recipes.tools.pkgconf")
-local build_meta = require("recipes.packages.build-meta")
+local autotools = require("recipes.user.tools.autotools")
+local reconfigure = require("recipes.user.tools.reconfigure")
+local pkgconf = require("recipes.user.tools.pkgconf")
+local build_meta = require("recipes.user.toolchain.build-meta")
 
 -- binutils is a picky little bitch and wants EXACTLY 2.69
 local autoconf_2_69 = Tool {

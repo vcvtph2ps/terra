@@ -1,10 +1,10 @@
-local pkgconf = require("recipes.tools.pkgconf")
-local support_source = require("recipes.sources.support")
-local mlibc_source = require("recipes.sources.mlibc")
-local mlibc_headers = require("recipes.packages.system.mlibc_headers")
-local basic_compiler_rt = require("recipes.packages.system.basic-compiler-rt")
-local lunar_clang = require("recipes.packages.system.lunar-clang")
-local libcxx_headers = require("recipes.packages.system.libcxx_headers")
+local pkgconf = require("recipes.user.tools.pkgconf")
+local support_source = require("recipes.user.sources.support")
+local mlibc_source = require("recipes.user.sources.mlibc")
+local mlibc_headers = require("recipes.user.toolchain.mlibc_headers")
+local basic_compiler_rt = require("recipes.user.toolchain.basic-compiler-rt")
+local lunar_clang = require("recipes.user.toolchain.lunar-clang")
+local libcxx_headers = require("recipes.user.toolchain.libcxx_headers")
 
 local mlibc = Package {
     name = "mlibc",

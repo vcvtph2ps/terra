@@ -1,4 +1,4 @@
-local build_meta = require("recipes.packages.build-meta")
+local build_meta = require("recipes.user.toolchain.build-meta")
 
 local hellocxx = LunarPackage {
     name = "hellocxx",

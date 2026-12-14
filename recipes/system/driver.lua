@@ -1,5 +1,5 @@
-local fabricate = require("recipes.system_tools.fabricate")
-local clang_tidy_plugin = require("recipes.system_tools.clang-tidy-plugin")
+local fabricate = require("recipes.system.tools.fabricate")
+local clang_tidy_plugin = require("recipes.system.tools.clang-tidy-plugin")
 local kernel = require("recipes.system.kernel")
 
 local driver_source = Source {

@@ -1,5 +1,5 @@
-local build_meta = require("recipes.packages.build-meta")
-local config = chariot.read_file("recipes/packages/user/toybox/toybox_config")
+local build_meta = require("recipes.user.toolchain.build-meta")
+local config = chariot.read_file("recipes/user/packages/toybox/toybox_config")
 
 local toybox_source = Source {
     name = "toybox",

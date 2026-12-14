@@ -1,6 +1,7 @@
-local fabricate = require("recipes.system_tools.fabricate")
-local clang_tidy_plugin = require("recipes.system_tools.clang-tidy-plugin")
+local fabricate = require("recipes.system.tools.fabricate")
+local clang_tidy_plugin = require("recipes.system.tools.clang-tidy-plugin")
 local kernel = require("recipes.system.kernel")
+local ia64_toolchain = require("recipes.system.tools.ia64_toolchain")
 
 local prekernel_source = Source {
     name = "prekernel",
@@ -12,19 +13,29 @@ local prekernel_source = Source {
     ]]
 }
 
+local compiler = "clang"
+if chariot.target_arch == "ia64" then
+    compiler = "gcc"
+end
+
+local prekernel_dependencies = {
+    clang_tidy_plugin,
+    fabricate,
+
+    "nasm", compiler, "clang-tidy", "lld", "llvm", "ninja-build", "tree",
+    "python3", "zstd",
+}
+
+if chariot.target_arch == "ia64" then
+    table.insert(prekernel_dependencies, ia64_toolchain)
+end
+
 local prekernel = Package {
     name = "prekernel",
     version = "1.0",
     revision = 1,
     source = prekernel_source,
-    dependencies = {
-        kernel.kernel,
-        clang_tidy_plugin,
-        fabricate,
-
-        "nasm", "clang", "clang-tidy", "lld", "llvm", "ninja-build", "tree",
-        "python3", "zstd"
-    },
+    dependencies = prekernel_dependencies,
     env = {
         ARCH = chariot.target_arch,
         BUILD_TYPE = chariot.options["build_type"] or "debug"
@@ -40,12 +51,14 @@ local prekernel = Package {
             --deps-config fab/fab-deps.toml
     ]],
     build = [[
-        run-clang-tidy \
-            -load /usr/local/lib/clang-tidy-plugins/libelysium-tidy.so \
-            -source-filter "^.*/prekernel/pre_kernel/.*\\.c\$" \
-            -header-filter "^.*/prekernel/pre_kernel/.*\\.h\$" \
-            -config-file $SOURCE_DIR/.clang-tidy \
-            -use-color
+        if [ "$ARCH" != "ia64" ]; then
+            run-clang-tidy \
+                -load /usr/local/lib/clang-tidy-plugins/libelysium-tidy.so \
+                -source-filter "^.*/prekernel/pre_kernel/.*\\.c\$" \
+                -header-filter "^.*/prekernel/pre_kernel/.*\\.h\$" \
+                -config-file $SOURCE_DIR/.clang-tidy \
+                -use-color
+        fi
 
         ninja -j$PARALLELISM
     ]],
