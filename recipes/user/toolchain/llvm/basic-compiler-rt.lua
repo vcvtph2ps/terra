@@ -1,4 +1,4 @@
-local llvm = require("recipes.user.tools.llvm")
+local llvm = require("recipes.user.tools.llvm.llvm")
 local mlibc_headers = require("recipes.user.toolchain.mlibc_headers")
 local target = require("recipes.helpers.target")
 

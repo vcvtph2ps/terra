@@ -9,15 +9,11 @@ local meow = LunarPackage {
         Local("dist-src/packages/meow")
     },
     dependencies = {
-        build_meta.cc,
-        build_meta.libc_headers,
-        build_meta.libc,
-
         "build-essential",
         "make",
     },
     build = [[
-        lunar-clang $SOURCE_DIR/meow.c -o $BUILD_DIR/meow
+        $CC $SOURCE_DIR/meow.c -o $BUILD_DIR/meow
     ]],
     install = [[
     	mkdir -p "$INSTALL_DIR$PREFIX/bin"

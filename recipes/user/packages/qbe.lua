@@ -9,10 +9,6 @@ local qbe = LunarPackage {
         Archive("https://c9x.me/compile/release/qbe-1.3.tar.xz", "d587905d620dc5e1d2bfa7c2cc642b9b837aa89a3188c6e37b53d756cf66e320")
     },
     dependencies = {
-        build_meta.cc,
-        build_meta.libc_headers,
-        build_meta.libc,
-
         "make",
     },
     configure = [[

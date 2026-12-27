@@ -1,5 +1,3 @@
-local build_meta = require("recipes.user.toolchain.build-meta")
-
 local hellocxx = LunarPackage {
     name = "hellocxx",
     version = "1.0",
@@ -9,16 +7,11 @@ local hellocxx = LunarPackage {
         Local("dist-src/packages/hellocxx")
     },
     dependencies = {
-        build_meta.cc,
-        build_meta.libc_headers,
-        build_meta.libc,
-        build_meta.libcxx,
-
         "build-essential",
         "make",
     },
     build = [[
-        lunar-clang++ -std=c++23 $SOURCE_DIR/hellocxx.cpp -o $BUILD_DIR/hellocxx
+        $CXX -std=c++23 $SOURCE_DIR/hellocxx.cpp -o $BUILD_DIR/hellocxx
     ]],
     install = [[
     	mkdir -p "$INSTALL_DIR$PREFIX/bin"

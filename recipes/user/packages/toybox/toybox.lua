@@ -14,11 +14,6 @@ local toybox = LunarPackage {
     source = toybox_source,
 
     dependencies = {
-        build_meta.cc,
-
-        build_meta.libc_headers,
-        build_meta.libc,
-
         "build-essential",
         "make",
     },
@@ -32,7 +27,7 @@ local toybox = LunarPackage {
 ]] .. config .. [[
 EOF
 
-        HOSTCC="gcc" CC="lunar-clang" CFLAGS="-D_GNU_SOURCE" make V=1
+        HOSTCC="gcc" CC="$CC" CFLAGS="-D_GNU_SOURCE" make V=1
     ]],
     install = [[
         cd "$BUILD_DIR"

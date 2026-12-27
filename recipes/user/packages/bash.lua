@@ -14,10 +14,6 @@ local bash = LunarPackage {
     revision = 1,
     source = bash_source,
     dependencies = {
-        build_meta.cc,
-        build_meta.libc_headers,
-        build_meta.libc,
-
         "build-essential",
         "make",
     },

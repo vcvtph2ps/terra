@@ -29,6 +29,32 @@ local autoconf = Tool {
         DESTDIR=$INSTALL_DIR make install
     ]]
 }
+-- binutils is a picky little bitch and wants EXACTLY 2.69
+local autoconf_2_69 = Tool {
+    name = "autoconf_2_69",
+    version = "2.69",
+    revision = 1,
+    source = Source {
+        name = "autoconf_2_69",
+        GnuArchive("autoconf", "2.69", "tar.gz", "954bd69b391edc12d6a4a51a2dd1476543da5c6bbf05a95b59dc0dd6fd4c2969"),
+        patches = { "patches/autoconf-2.69.patch" },
+        prepare = [[
+            touch man/config.guess.1 man/config.sub.1
+        ]]
+    },
+    dependencies = {
+        "m4", "make", "gcc", "perl",
+    },
+    configure = [[
+        $SOURCE_DIR/configure --prefix=$PREFIX
+    ]],
+    build = [[
+        make
+    ]],
+    install = [[
+        DESTDIR=$INSTALL_DIR make install
+    ]]
+}
 
 local automake_source = Source {
     name = "automake",
@@ -108,6 +134,7 @@ local autoconf_archive = Tool {
 
 return {
     autoconf = autoconf,
+    autoconf_2_69 = autoconf_2_69,
     automake = automake,
     libtool_source = libtool_source,
     libtool = libtool,

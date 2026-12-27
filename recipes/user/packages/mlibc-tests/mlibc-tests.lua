@@ -8,10 +8,6 @@ local mlibc_tests = LunarPackage {
     revision = 1,
     source = mlibc_source,
     dependencies = {
-        build_meta.cc,
-        build_meta.libc_headers,
-        build_meta.libc,
-
         "build-essential",
         "make",
     },
@@ -23,7 +19,7 @@ local mlibc_tests = LunarPackage {
             mkdir -p "$BUILD_DIR/$suite"
               for src in $SOURCE_DIR/tests/$suite/*.c; do
                     name=$(basename "$src" .c)
-                    lunar-clang -D_GNU_SOURCE=1 "$src" -o "$BUILD_DIR/$suite/$name"
+                    $CC -D_GNU_SOURCE=1 "$src" -o "$BUILD_DIR/$suite/$name"
               done
         done
 
@@ -31,7 +27,7 @@ local mlibc_tests = LunarPackage {
         mkdir -p "$BUILD_DIR/linux"
         for src in $SOURCE_DIR/tests/linux/ppoll.c $SOURCE_DIR/tests/linux/timerfd.c; do
               name=$(basename "$src" .c)
-              lunar-clang -D_GNU_SOURCE=1 "$src" -o "$BUILD_DIR/linux/$name"
+              $CC -D_GNU_SOURCE=1 "$src" -o "$BUILD_DIR/linux/$name"
         done
     ]],
     install = [[

@@ -1,6 +1,6 @@
-local llvm = require("recipes.user.tools.llvm")
+local llvm = require("recipes.user.tools.llvm.llvm")
 local mlibc_headers = require("recipes.user.toolchain.mlibc_headers")
-local basic_compiler_rt = require("recipes.user.toolchain.basic-compiler-rt")
+local basic_compiler_rt = require("recipes.user.toolchain.llvm.basic-compiler-rt")
 local target = require("recipes.helpers.target")
 
 local package = Package {

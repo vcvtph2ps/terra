@@ -1,15 +1,13 @@
--- local DEFAULT_MIRROR = "https://ftp.gnu.org/gnu"
-local DEFAULT_MIRROR = "https://repo.averymt.zip/gnu"
+local DEFAULT_MIRROR = "https://ftp.gnu.org/gnu"
+-- local DEFAULT_MIRROR = "https://repo.averymt.zip/gnu"
 local DEFAULT_FORMAT_STRING = "{host}/{project}/{project}-{version}.{extension}"
 
-
 local PROJECT_MIRROR_OVERRIDE = {
-
 }
 
 -- gnu :P
 local PROJECT_FORMAT_STRING_OVERRIDE = {
-
+    ["gcc"] = "{host}/{project}/{project}-{version}/{project}-{version}.{extension}",
 }
 
 --- Create an gnu archive source table.

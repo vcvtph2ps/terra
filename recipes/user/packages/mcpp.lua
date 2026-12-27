@@ -10,10 +10,6 @@ local mcpp = LunarPackage {
         patches = { "patches/mcpp.patch" }
     },
     dependencies = {
-        build_meta.cc,
-        build_meta.libc_headers,
-        build_meta.libc,
-
         "make",
     },
     configure = [[
