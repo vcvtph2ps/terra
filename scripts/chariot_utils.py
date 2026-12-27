@@ -8,9 +8,9 @@ def project_path() -> str:
     return os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 
 
-def base_config_path() -> str:
+def project_config_path() -> str:
     """Get an absolute path pointing at the base chariot configuration"""
-    return os.path.join(project_path(), "chariot_config.toml")
+    return os.path.join(project_path(), "chariot_project.toml")
 
 
 def local_config_path() -> str:
@@ -96,8 +96,9 @@ def exec_tool(
         cache_path(),
         "--rootfs",
         rootfs_path(),
-        "--base-config",
-        base_config_path(),
+        "--project-config",
+        project_config_path(),
+        "--allow-new-profiles",
         "--cwd",
         cwd,
         *extra_args,
@@ -136,8 +137,8 @@ def install(
         cache_path(),
         "--rootfs",
         rootfs_path(),
-        "--base-config",
-        base_config_path(),
+        "--project-config",
+        project_config_path(),
         "--arch",
         arch,
         *fmt_options(options),

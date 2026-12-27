@@ -58,8 +58,8 @@ args = [
     project_path / ".chariot-cache",
     "--rootfs",
     project_path / ".chariot-rootfs",
-    "--base-config",
-    project_path / "chariot_config.toml",
+    "--project-config",
+    project_path / "chariot_project.toml",
     "--stdin",
 ]
 
