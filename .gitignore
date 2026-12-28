@@ -1,8 +1,10 @@
 .chariot-overrides
 .chariot-cache
+.chariot-clangd-cache
 .chariot-rootfs
 .chariot.toml
 qemu_err.log
+*.sock
 edk2-ovmf-bins/
 __pycache__/
 dest/

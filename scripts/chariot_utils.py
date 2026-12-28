@@ -62,7 +62,7 @@ def split_arch(
     return arch, [(k, v) for k, v in options if k != "arch"]
 
 
-def exec_tool(
+def exec_command(
     tools: list[str],
     command: str,
     options: list[tuple[str, str]],
@@ -70,7 +70,9 @@ def exec_tool(
     mounts: list[str] = [],
     arch: str | None = None,
     dest: str | None = None,
-):
+    native_packages: list[str] = [],
+    stdin: bool = False,
+) -> list[str]:
     arch, options = split_arch(options, arch)
 
     if dest is None:
@@ -81,11 +83,15 @@ def exec_tool(
         extra_args.append("--tool")
         extra_args.append(x)
 
+    for x in native_packages:
+        extra_args.append("--native-pkg")
+        extra_args.append(x)
+
     for x in mounts:
         extra_args.append("--mount")
         extra_args.append(x)
 
-    cmd = [
+    return [
         "chariot",
         "--local-config",
         local_config_path(),
@@ -105,8 +111,33 @@ def exec_tool(
         "--arch",
         arch,
         *fmt_options(options),
+        *(["--stdin"] if stdin else []),
         f"{command}",
     ]
+
+
+def exec_tool(
+    tools: list[str],
+    command: str,
+    options: list[tuple[str, str]],
+    cwd: str = "/",
+    mounts: list[str] = [],
+    arch: str | None = None,
+    dest: str | None = None,
+    native_packages: list[str] = [],
+    stdin: bool = False,
+):
+    cmd = exec_command(
+        tools,
+        command,
+        options,
+        cwd=cwd,
+        mounts=mounts,
+        arch=arch,
+        dest=dest,
+        native_packages=native_packages,
+        stdin=stdin,
+    )
 
     print(cmd)
     return subprocess.run(cmd, cwd=project_path())
@@ -141,6 +172,7 @@ def install(
         project_config_path(),
         "--arch",
         arch,
+        "--allow-new-profiles",
         *fmt_options(options),
     ]
 

@@ -51,14 +51,26 @@ local prekernel = Package {
             --deps-config fab/fab-deps.toml
     ]],
     build = [[
-        if [ "$ARCH" != "ia64" ]; then
-            run-clang-tidy \
-                -load /usr/local/lib/clang-tidy-plugins/libelysium-tidy.so \
-                -source-filter "^.*/prekernel/pre_kernel/.*\\.c\$" \
-                -header-filter "^.*/prekernel/pre_kernel/.*\\.h\$" \
-                -config-file $SOURCE_DIR/.clang-tidy \
-                -use-color
+        set --
+        if [ "$ARCH" = "ia64" ]; then
+            mkdir -p "$BUILD_DIR/tidy"
+            sed -E 's/"?(-ffixed-r13|-mconstant-gp|-mfixed-range=f16-f127)"?,?//g' \
+                "$BUILD_DIR/compile_commands.json" > "$BUILD_DIR/tidy/compile_commands.json"
+
+            set -- -p "$BUILD_DIR/tidy" -extra-arg=-Wno-unknown-warning-option -extra-arg=-Wno-pedantic
+            for arg in --target=x86_64-none-elf -D__ia64__=1 -D__ia64=1 \
+                       -U__x86_64__ -U__amd64__ -U__x86_64 -U__amd64; do
+                set -- "$@" "-extra-arg-before=$arg"
+            done
+
         fi
+        run-clang-tidy \
+            -load /usr/local/lib/clang-tidy-plugins/libelysium-tidy.so \
+            -source-filter "^.*/prekernel/pre_kernel/.*\\.c\$" \
+            -header-filter "^.*/prekernel/pre_kernel/.*\\.h\$" \
+            -config-file $SOURCE_DIR/.clang-tidy \
+            -use-color \
+            "$@"
 
         ninja -j$PARALLELISM
     ]],

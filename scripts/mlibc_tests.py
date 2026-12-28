@@ -147,7 +147,7 @@ def parse_args() -> argparse.Namespace:
 
     parser.add_argument(
         "--arch",
-        choices=["both", "x86_64", "riscv64"],
+        choices=["both", "x86_64", "riscv64", "ia64"],
         default="both",
         help="target architecture(s) (default: both)",
     )
@@ -394,23 +394,24 @@ def run_single(
 
     write_cmdline(image, offset, f"init=/opt/mlibc-tests/run/{test}.sh\n")
 
-    cmd = qemu.qemu_command(qemu_config(cfg, args), str(image))
-    gdb_socket = run_all.prepare_command(cmd, slug, log_dir)
-
-    if args.verbose:
-        print(" ".join(cmd), flush=True)
+    gdb_socket = log_dir / f"qemu-gdb-{slug}.sock"
+    gdb_socket.unlink(missing_ok=True)
+    qemu_log = log_dir / f"qemu-{slug}.log"
 
     status: int | None = None
     failure: str | None = None
     started = False
 
     with log_path.open("wb") as log:
-        proc = subprocess.Popen(
-            cmd,
+        proc = qemu.start_vm(
+            qemu_config(cfg, args),
+            str(image),
+            gdb_socket=str(gdb_socket),
+            qemu_log=str(qemu_log),
+            verbose=args.verbose,
             stdin=subprocess.DEVNULL,
             stdout=log,
             stderr=subprocess.STDOUT,
-            cwd=chariot_utils.project_path(),
             start_new_session=True,
         )
 
@@ -439,7 +440,7 @@ def run_single(
                         f"timed out after {args.timeout:g}s before the test started"
                     )
         finally:
-            run_all.stop_vm(proc, gdb_socket)
+            qemu.stop_vm(proc, gdb_socket)
 
     if should_fail and status is not None and status != 0:
         result = Result(

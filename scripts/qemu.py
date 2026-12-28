@@ -4,13 +4,15 @@ import argparse
 import enum
 import os
 import platform
+import shutil
+import signal
 import subprocess
 import sys
+import tomllib
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 import chariot_utils
-import tomllib
 from make_image import IMAGE_DIR, build_image
 
 
@@ -78,7 +80,7 @@ def parse_args() -> Config:
 
     parser.add_argument(
         "--arch",
-        choices=["x86_64", "riscv64"],
+        choices=["x86_64", "riscv64", "ia64"],
         default="x86_64",
         help="(default: x86_64)",
     )
@@ -191,6 +193,14 @@ def parse_args() -> Config:
     )
 
     parser.add_argument(
+        "--ia64",
+        dest="arch",
+        action="store_const",
+        const="ia64",
+        help="Alias of --arch ia64",
+    )
+
+    parser.add_argument(
         "--release",
         action="store_true",
         help="Use release builds of the kernel instead of debug",
@@ -232,8 +242,29 @@ def validate(cfg: Config):
     if cfg.arch == "riscv64" and not cfg.uefi and cfg.acpi:
         raise ValueError("ACPI is not supported on riscv-opensbi")
 
+    if cfg.arch == "ia64":
+        if cfg.accel != "tcg":
+            raise ValueError("ia64 only supports TCG")
+        if not cfg.uefi:
+            raise ValueError("ia64 requires EFI")
+        if cfg.bootloader != "theia":
+            raise ValueError("ia64 is only supported with the theia bootloader")
 
-def qemu_command(cfg: Config, drive_file: str) -> list[str]:
+
+def ia64_qemu() -> str:
+    qemu = os.environ.get("QEMU_SYSTEM_IA64") or shutil.which("qemu-system-ia64")
+    if qemu is None:
+        sys.exit("qemu-system-ia64 not found")
+    return qemu
+
+
+def qemu_command(
+    cfg: Config,
+    drive_file: str,
+    gdb_socket: str = "qemu-gdb-lunar.sock",
+    qemu_log: str = "qemu_err.log",
+) -> list[str]:
+
     qemu_cmd = [
         f"qemu-system-{cfg.arch}",
         "-m",
@@ -241,7 +272,7 @@ def qemu_command(cfg: Config, drive_file: str) -> list[str]:
         "--no-reboot",
         "--no-shutdown",
         "-gdb",
-        "unix:/tmp/qemu-gdb-lunar.sock,server,nowait",
+        f"unix:{gdb_socket},server,nowait",
         "-smp",
         f"cpus={cfg.smp}",
     ]
@@ -267,7 +298,7 @@ def qemu_command(cfg: Config, drive_file: str) -> list[str]:
         "-d",
         "int,cpu_reset",
         "-D",
-        "qemu_err.log",
+        qemu_log,
     ]
 
     if not cfg.graphics:
@@ -297,7 +328,7 @@ def qemu_command(cfg: Config, drive_file: str) -> list[str]:
             "apic.x2apic-mce=on",
         ]
 
-    if cfg.uefi:
+    if cfg.uefi and cfg.arch != "ia64":
         qemu_cmd += [
             "-drive",
             f"if=pflash,unit=0,format=raw,file=edk2-ovmf-bins/ovmf-code-{cfg.arch}.fd,readonly=on",
@@ -323,7 +354,7 @@ def qemu_command(cfg: Config, drive_file: str) -> list[str]:
                 "-cpu",
                 f"max,lkgs=on,fred=on,invtsc=on,x2apic={xapic_option},la57=on",
             ]
-    else:
+    elif cfg.arch == "riscv64":
         qemu_cmd += [
             "-serial",
             "stdio",
@@ -331,6 +362,18 @@ def qemu_command(cfg: Config, drive_file: str) -> list[str]:
             f"virt,acpi={'on' if cfg.acpi else 'off'}",
             "-cpu",
             "rv64",
+        ]
+    elif cfg.arch == "ia64":
+        if not cfg.graphics:
+            qemu_cmd += [
+                "-serial",
+                "stdio",
+            ]
+        qemu_cmd += [
+            "-machine",
+            "itanium2-vpc",
+            "-accel",
+            "tcg,thread=multi,tb-size=1024",
         ]
 
     if cfg.arch == "x86_64":
@@ -349,6 +392,50 @@ def qemu_command(cfg: Config, drive_file: str) -> list[str]:
     return qemu_cmd
 
 
+def start_vm(
+    cfg: Config,
+    drive_file: str,
+    *,
+    gdb_socket: str = "qemu-gdb-lunar.sock",
+    qemu_log: str = "qemu_err.log",
+    verbose: bool = False,
+    **popen_kwargs,
+) -> subprocess.Popen:
+    qemu_cmd = qemu_command(
+        cfg,
+        drive_file,
+        gdb_socket=gdb_socket,
+        qemu_log=qemu_log,
+    )
+
+    if cfg.arch == "ia64":
+        qemu_cmd[0] = ia64_qemu()
+
+    if verbose:
+        print(" ".join(qemu_cmd), flush=True)
+
+    return subprocess.Popen(qemu_cmd, cwd=chariot_utils.project_path(), **popen_kwargs)
+
+
+def stop_vm(proc: subprocess.Popen[bytes], gdb_socket: Path | None = None) -> None:
+    if proc.poll() is None:
+        try:
+            proc.terminate()
+        except ProcessLookupError:
+            pass
+        try:
+            proc.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            proc.wait()
+
+    if gdb_socket is not None:
+        Path(gdb_socket).unlink(missing_ok=True)
+
+
 def main() -> None:
     download_ovmf()
 
@@ -364,9 +451,10 @@ def main() -> None:
         "release" if cfg.release else "debug",
     )
 
-    qemu_cmd = qemu_command(cfg, str(IMAGE_DIR / f"{image_name}.img"))
-    print(" ".join(qemu_cmd))
-    subprocess.run(qemu_cmd)
+    image_path = str(IMAGE_DIR / f"{image_name}.img")
+
+    proc = start_vm(cfg, image_path, verbose=True)
+    sys.exit(proc.wait())
 
 
 if __name__ == "__main__":

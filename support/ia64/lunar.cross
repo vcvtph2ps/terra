@@ -1,0 +1,15 @@
+[host_machine]
+system = 'lunar'
+cpu_family = 'ia64'
+cpu = 'ia64'
+endian = 'little'
+
+[binaries]
+c = 'ia64-lunar-gcc'
+cpp = 'ia64-lunar-g++'
+c_ld = 'bfd'
+ar = 'ia64-lunar-ar'
+strip = 'ia64-lunar-strip'
+
+[properties]
+needs_exe_wrapper = true

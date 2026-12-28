@@ -93,7 +93,7 @@ if __name__ == "__main__":
 
     parser.add_argument(
         "--arch",
-        choices=["x86_64", "riscv64"],
+        choices=["x86_64", "riscv64", "ia64"],
         default="x86_64",
     )
 

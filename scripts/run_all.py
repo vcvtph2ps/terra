@@ -5,7 +5,6 @@ import argparse
 import os
 import platform
 import re
-import signal
 import subprocess
 import sys
 import time
@@ -141,20 +140,6 @@ def choose_accel(cfg: qemu.Config, mode: str) -> str:
     return "tcg"
 
 
-def prepare_command(cmd: list[str], slug: str, log_dir: Path) -> Path:
-    gdb_socket = Path(f"/tmp/qemu-gdb-lunar-{slug}.sock")
-    gdb_socket.unlink(missing_ok=True)
-
-    qemu_log = log_dir / f"qemu-{slug}.log"
-    for i, argument in enumerate(cmd):
-        if argument == "-gdb" and i + 1 < len(cmd):
-            cmd[i + 1] = f"unix:{gdb_socket},server,nowait"
-        elif argument == "-D" and i + 1 < len(cmd):
-            cmd[i + 1] = str(qemu_log)
-
-    return gdb_socket
-
-
 def read_log(path: Path) -> bytes:
     try:
         return ANSI_RE.sub(b"", path.read_bytes())
@@ -169,24 +154,6 @@ def log_tail(path: Path, lines: int = 15) -> str:
     return "\n".join(text.splitlines()[-lines:])
 
 
-def stop_vm(proc: subprocess.Popen[bytes], gdb_socket: Path) -> None:
-    if proc.poll() is None:
-        try:
-            proc.terminate()
-        except ProcessLookupError:
-            pass
-        try:
-            proc.wait(timeout=3)
-        except subprocess.TimeoutExpired:
-            try:
-                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            proc.wait()
-
-    gdb_socket.unlink(missing_ok=True)
-
-
 def boot_once(
     cfg: qemu.Config,
     image_path: Path,
@@ -198,19 +165,20 @@ def boot_once(
     log_path = log_dir / f"{slug}.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
 
-    cmd = qemu.qemu_command(cfg, str(image_path))
-    gdb_socket = prepare_command(cmd, slug, log_dir)
-
-    if args.verbose:
-        print(" ".join(cmd), flush=True)
+    gdb_socket = log_dir / f"qemu-gdb-{slug}.sock"
+    gdb_socket.unlink(missing_ok=True)
+    qemu_log = log_dir / f"qemu-{slug}.log"
 
     with log_path.open("wb") as log:
-        proc = subprocess.Popen(
-            cmd,
+        proc = qemu.start_vm(
+            cfg,
+            str(image_path),
+            gdb_socket=str(gdb_socket),
+            qemu_log=str(qemu_log),
+            verbose=args.verbose,
             stdin=subprocess.DEVNULL,
             stdout=log,
             stderr=subprocess.STDOUT,
-            cwd=chariot_utils.project_path(),
             start_new_session=True,
         )
 
@@ -249,7 +217,7 @@ def boot_once(
             if failure is None and proc.poll() is not None:
                 failure = f"qemu exited with status {proc.returncode} during settle"
         finally:
-            stop_vm(proc, gdb_socket)
+            qemu.stop_vm(proc, gdb_socket)
 
     if failure is not None:
         return Result(

@@ -20,6 +20,7 @@ IMAGE_CHOICES = [
     "limine-riscv64-efi",
     "theia-x86_64-efi",
     "theia-riscv64-efi",
+    "theia-ia64-efi",
 ]
 
 # Directory (relative to the project root) where the images are written
@@ -88,10 +89,14 @@ def make_image(
     if install:
         install_image_packages(image, root, build_type)
 
+    efi_file = {
+        "x86_64": "BOOTX64.EFI",
+        "riscv64": "BOOTRISCV64.EFI",
+        "ia64": "BOOTIA64.EFI",
+    }
     if bootloader == "theia":
-        efi_name = "BOOTX64.EFI" if arch == "x86_64" else "BOOTRISCV64.EFI"
-        image_files: list[tuple[str, str | None]] = list(THEIA_EFI_FILES)
-        image_files.append(("lunar.efi", f"/EFI/BOOT/{efi_name}"))
+        image_files = list(THEIA_EFI_FILES)
+        image_files.append(("lunar.efi", f"/EFI/BOOT/{efi_file[arch]}"))
     else:
         image_files = list(ROOT_FILES)
         if bootloader == "tartarus":
@@ -102,9 +107,8 @@ def make_image(
     create_image = None
     if firmware == "efi":
         if bootloader == "tartarus":
-            efi_name = "BOOTX64.EFI" if arch == "x86_64" else "BOOTRISCV64.EFI"
             image_files.append(
-                ("usr/share/tartarus/tartarus.efi", f"/EFI/BOOT/{efi_name}")
+                ("usr/share/tartarus/tartarus.efi", f"/EFI/BOOT/{efi_file[arch]}")
             )
         elif bootloader == "limine":
             image_files.append(("BOOTX64.EFI", "/EFI/BOOT/BOOTX64.EFI"))
