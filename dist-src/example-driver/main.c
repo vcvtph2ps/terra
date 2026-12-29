@@ -1,5 +1,3 @@
-// #include <lunar/driver/kernel_build_info.h>
-// #include <lunar/driver/metadata.h>
 #include <lunar/common/driver/metadata.h>
 #include <lunar/common/lunar_build_info.h>
 
@@ -13,4 +11,12 @@ LUNAR_DRIVER_METADATA(DRIVER_NAME, DRIVER_VERSION, DRIVER_AUTHORS,
 
 void print(const char *);
 
-void driver_main(void) { print("hello, world\n"); }
+#if defined(__x86_64__)
+#define ISA_NAME "x86_64"
+#elif defined(__riscv) && __riscv_xlen == 64
+#define ISA_NAME "RISC-V"
+#elif defined(__ia64__)
+#define ISA_NAME "Itanium"
+#endif
+
+void driver_main(void) { print("Hello, world. (" ISA_NAME ")\n"); }

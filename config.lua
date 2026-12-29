@@ -1,15 +1,10 @@
 local target = require("recipes.helpers.target")
---- Every architecture the Lunar userspace knows how to build for.
-local SUPPORTED_ARCHITECTURES = {}
-for arch, _ in pairs(target.targetTriple) do
-    SUPPORTED_ARCHITECTURES[#SUPPORTED_ARCHITECTURES + 1] = arch
-end
-table.sort(SUPPORTED_ARCHITECTURES)
 
+--- @todo maybe upstream?
 --- @param list string[]
 --- @param value string
 --- @return boolean
-local function list_contains(list, value)
+function table.contains(list, value)
     for _, entry in ipairs(list) do
         if entry == value then
             return true
@@ -18,7 +13,7 @@ local function list_contains(list, value)
     return false
 end
 
-if not list_contains(SUPPORTED_ARCHITECTURES, chariot.target_arch) then
+if not table.contains(target.supportedArchitectures, chariot.target_arch) then
     error("Invaild architecture")
 end
 

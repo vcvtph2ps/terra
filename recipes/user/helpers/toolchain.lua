@@ -39,33 +39,15 @@ local env = table.merge({ TARGET_ARCH = chariot.target_arch }, compiler_env)
 local build_meta = require("recipes.user.toolchain.build-meta")
 local target = require("recipes.helpers.target")
 
-local SUPPORTED_ARCHITECTURES = {}
-for arch, _ in pairs(target.targetTriple) do
-    SUPPORTED_ARCHITECTURES[#SUPPORTED_ARCHITECTURES + 1] = arch
-end
-table.sort(SUPPORTED_ARCHITECTURES)
-
---- @param list string[]
---- @param value string
---- @return boolean
-local function list_contains(list, value)
-    for _, entry in ipairs(list) do
-        if entry == value then
-            return true
-        end
-    end
-    return false
-end
-
 --- Define a target package with the shared lunar toolchain environment.
 --- @param pkg { name: string, version: string, revision: number, architectures?: string[], source: SourceRef?, dependencies?: Dependency[], runtime_dependencies?: PackageRef[], env?: table<string, string | number>, configure?: string, build?: string, install: string }
 --- @return PackageRef?
 --- @note `architectures` lists the architectures the package supports (default: all supported).
 function LunarPackage(pkg)
-    local architectures = pkg.architectures or SUPPORTED_ARCHITECTURES
+    local architectures = pkg.architectures or target.supportedArchitectures
     pkg.architectures = nil
 
-    if not list_contains(architectures, chariot.target_arch) then
+    if not table.contains(architectures, chariot.target_arch) then
         return nil
     end
 
