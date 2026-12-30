@@ -64,6 +64,13 @@ def parse_args() -> argparse.Namespace:
         const=["release"],
         help="Only run release builds",
     )
+    buildtype.add_argument(
+        "--debugopt",
+        dest="buildtypes",
+        action="store_const",
+        const=["debugopt"],
+        help="Only run debugopt builds",
+    )
     parser.set_defaults(buildtypes=["debug", "release"])
 
     parser.add_argument(
@@ -84,8 +91,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--timeout",
         type=float,
-        default=20.0,
-        help="Seconds to wait for the kernel to come up (default: 20)",
+        default=None,
+        help="Seconds to wait for the kernel to come up (default: 20, 120 for ia64)",
     )
     parser.add_argument(
         "--settle",
@@ -105,7 +112,13 @@ def parse_args() -> argparse.Namespace:
         "--verbose", action="store_true", help="Print the QEMU command for each boot"
     )
 
-    return parser.parse_args()
+    args = parser.parse_args()
+
+    if args.timeout is None:
+        images = args.image or IMAGE_CHOICES
+        args.timeout = 120.0 if any("-ia64-" in image for image in images) else 20.0
+
+    return args
 
 
 def config_for_image(
@@ -125,6 +138,7 @@ def config_for_image(
         memory=args.memory,
         acpi=False,
         release=buildtype == "release",
+        debugopt=buildtype == "debugopt",
     )
 
     return qemu.normalize(cfg)
@@ -367,4 +381,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except KeyboardInterrupt:
+        qemu.stop_all_vms()
         sys.exit(130)

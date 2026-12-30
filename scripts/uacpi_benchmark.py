@@ -131,7 +131,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--buildtype",
-        choices=["release", "debug"],
+        choices=["release", "debug", "debugopt"],
         default="release",
         help="kernel build type (default: release)",
     )
@@ -141,6 +141,13 @@ def main() -> int:
         action="store_const",
         const="debug",
         help="alias of --buildtype debug",
+    )
+    parser.add_argument(
+        "--debugopt",
+        dest="buildtype",
+        action="store_const",
+        const="debugopt",
+        help="alias of --buildtype debugopt",
     )
     args = parser.parse_args()
 

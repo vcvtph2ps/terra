@@ -153,7 +153,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--buildtype",
-        choices=["both", "debug", "release"],
+        choices=["both", "debug", "debugopt", "release"],
         default="both",
         help="kernel build type(s) (default: both)",
     )
@@ -199,8 +199,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--timeout",
         type=float,
-        default=90.0,
-        help="seconds to wait for a test to finish before killing the VM (default: 90)",
+        default=None,
+        help=(
+            "seconds to wait for a test to finish before killing the VM "
+            "(default: 90, 300 on ia64)"
+        ),
     )
     parser.add_argument(
         "--no-build", action="store_true", help="reuse already-built base images"
@@ -229,7 +232,12 @@ def parse_args() -> argparse.Namespace:
         help="with --baseline, (re)write it from this run instead of comparing",
     )
 
-    return parser.parse_args()
+    args = parser.parse_args()
+
+    if args.timeout is None:
+        args.timeout = 300.0 if args.arch == "ia64" else 90.0
+
+    return args
 
 
 def choose_accel(arch: str, mode: str) -> str:
@@ -620,6 +628,12 @@ def run_matrix(
             thread.start()
         for thread in threads:
             thread.join()
+    except KeyboardInterrupt:
+        stop_event.set()
+        qemu.stop_all_vms()
+        for thread in threads:
+            thread.join(timeout=5)
+        raise
     finally:
         shutil.rmtree(work_root, ignore_errors=True)
 
@@ -792,4 +806,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except KeyboardInterrupt:
+        qemu.stop_all_vms()
         sys.exit(130)

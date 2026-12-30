@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import atexit
 import enum
 import os
 import platform
@@ -62,6 +63,7 @@ class Config:
     memory: int = 512
     acpi: bool = False
     release: bool = False
+    debugopt: bool = False
 
 
 def normalize(cfg: Config) -> Config:
@@ -206,6 +208,12 @@ def parse_args() -> Config:
         help="Use release builds of the kernel instead of debug",
     )
 
+    parser.add_argument(
+        "--debugopt",
+        action="store_true",
+        help="Use debugopt builds of the kernel",
+    )
+
     args = parser.parse_args()
 
     cfg = Config(
@@ -220,6 +228,7 @@ def parse_args() -> Config:
         memory=args.memory,
         acpi=args.acpi,
         release=args.release,
+        debugopt=args.debugopt,
     )
 
     if args.bootloader == "theia":
@@ -392,6 +401,9 @@ def qemu_command(
     return qemu_cmd
 
 
+_active_vms: set[subprocess.Popen] = set()
+
+
 def start_vm(
     cfg: Config,
     drive_file: str,
@@ -414,10 +426,14 @@ def start_vm(
     if verbose:
         print(" ".join(qemu_cmd), flush=True)
 
-    return subprocess.Popen(qemu_cmd, cwd=chariot_utils.project_path(), **popen_kwargs)
+    proc = subprocess.Popen(qemu_cmd, cwd=chariot_utils.project_path(), **popen_kwargs)
+    _active_vms.add(proc)
+    return proc
 
 
 def stop_vm(proc: subprocess.Popen[bytes], gdb_socket: Path | None = None) -> None:
+    _active_vms.discard(proc)
+
     if proc.poll() is None:
         try:
             proc.terminate()
@@ -436,6 +452,14 @@ def stop_vm(proc: subprocess.Popen[bytes], gdb_socket: Path | None = None) -> No
         Path(gdb_socket).unlink(missing_ok=True)
 
 
+def stop_all_vms() -> None:
+    for proc in list(_active_vms):
+        stop_vm(proc)
+
+
+atexit.register(stop_all_vms)
+
+
 def main() -> None:
     download_ovmf()
 
@@ -444,11 +468,19 @@ def main() -> None:
 
     firmware = "efi" if cfg.uefi else "bios" if cfg.arch != "riscv64" else "opensbi"
     image_name = f"{cfg.bootloader}-{cfg.arch}-{firmware}"
+
+    if cfg.release:
+        build_type = "release"
+    elif cfg.debugopt:
+        build_type = "debugopt"
+    else:
+        build_type = "debug"
+
     build_image(
         image_name,
         load_packages(cfg.arch),
         IMAGE_DIR,
-        "release" if cfg.release else "debug",
+        build_type,
     )
 
     image_path = str(IMAGE_DIR / f"{image_name}.img")
@@ -458,4 +490,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        stop_all_vms()
+        sys.exit(130)

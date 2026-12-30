@@ -99,7 +99,7 @@ if __name__ == "__main__":
 
     parser.add_argument(
         "--buildtype",
-        choices=["debug", "release"],
+        choices=["debug", "debugopt", "release"],
         default="debug",
         help="Build type used when installing packages (default: debug)",
     )

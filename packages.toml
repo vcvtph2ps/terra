@@ -1,7 +1,7 @@
 # Packages installed into the initramfs
 
 [packages]
-ia64 = ["base-files", "mlibc", "bash", "toybox", "hellocxx", "driver"]
+ia64 = ["base-files", "mlibc", "bash", "toybox", "hellocxx", "mlibc_tests", "driver"]
 x86_64 = [
     "base-files",
     "mlibc",
