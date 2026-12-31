@@ -30,6 +30,7 @@ local function require_recursive(path)
     end
 end
 
+require("recipes.helpers.gnu")
 require_recursive("recipes/helpers")
 require_recursive("recipes/system")
 require_recursive("recipes/user/helpers")
