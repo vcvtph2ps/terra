@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798387115,
-        "narHash": "sha256-B8DTytcAZOeWyHA8xOCSMdYhgSNLU3Q0/PKb3RizUDw=",
+        "lastModified": 1798575140,
+        "narHash": "sha256-16yQVBtZb4ztQ37xwo12GJTfSZjLV527kkzIjIneEqA=",
         "owner": "chariot-build",
         "repo": "chariot",
-        "rev": "da7e823c6b4a52b0a824669c82279967931feb62",
+        "rev": "b0eda3506b60c491f9e49b22ad04e7e4b8cd2c4c",
         "type": "github"
       },
       "original": {
@@ -40,11 +40,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1798352418,
-        "narHash": "sha256-HyxoX4B6qSi9OVwY6Pu7vbnonVWqjkEUvfUGelIZ3W8=",
+        "lastModified": 1798627441,
+        "narHash": "sha256-uL+VwtefSFGHFkQv2/jqwzHQB7WsnK2KZAVAA5dggV8=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "6aa7b2cef3e53e8098d6f01a7dc8f54b350f4957",
+        "rev": "02a9f7a576edafdffba565cbfd9fabf5996e88f6",
         "type": "github"
       },
       "original": {

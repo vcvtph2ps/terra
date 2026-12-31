@@ -6,4 +6,4 @@ native_packages = []
 
 [rootfs]
 version = "debian/20260901T000000Z"
-hash = "2cd5f469fc7a782d7ec3e7a3ad650e40471dc6395199394eb3649b0118ec54c5"
+hash = "bf41f10a327523733202e2a4b89ae2f8cc49f36c721d24e9cdf4bcb3bf7fc0cc"
