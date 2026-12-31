@@ -5,7 +5,7 @@ local ia64_toolchain = require("recipes.system.tools.ia64_toolchain")
 
 local kernel_source = Source {
     name = "kernel",
-    base = Git("https://github.com/vcvtph2ps/lunar.git", "4ccec1f4a9de14558ca99a7854e0c7bd912ba3f1"),
+    base = Git("https://github.com/vcvtph2ps/lunar.git", "ef0ade2c44e5c32087057ab2d699a60e5331207c"),
     dependencies = {
         fabricate,
         "git",

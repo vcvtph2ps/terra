@@ -5,7 +5,7 @@ local ia64_toolchain = require("recipes.system.tools.ia64_toolchain")
 
 local prekernel_source = Source {
     name = "prekernel",
-    base = Git("https://github.com/vcvtph2ps/theia.git", "161af98f835cfb7236024016f529679c47e65432"),
+    base = Git("https://github.com/vcvtph2ps/theia.git", "e4a0c7aebbfb048e0c10bb320ddb7592991e80dd"),
     dependencies = { kernel.kernel, fabricate },
     prepare = [[
         fabricate fetch --deps-config fab/fab-deps.toml
